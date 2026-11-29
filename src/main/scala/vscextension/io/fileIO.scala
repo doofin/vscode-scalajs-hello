@@ -26,9 +26,11 @@ object fileIO {
   }
 
   def readFile(file: String): String = {
-    fsMod.readFileSync(
-      file.asInstanceOf[PathOrFileDescriptor], //
-      BufferEncoding.utf8
-    )
+    fsMod
+      .readFileSync(
+        file.asInstanceOf[PathOrFileDescriptor], //
+        BufferEncoding.utf8
+      )
+      .asInstanceOf[String]
   }
 }

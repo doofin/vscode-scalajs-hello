@@ -37,33 +37,13 @@ object lsp {
       debug = NodeModule(serverModule, TransportKind.ipc)
     )
 
-    val symbolMiddleware = DocumentSymbolMiddleware()
-      .setProvideDocumentSymbols((thisArg: Unit, document, token, next) => {
-        val result = next(thisArg, document, token)
-        js.Dynamic.global.Promise
-          .resolve(result)
-          .`then`((symbols: js.Any) =>
-            if (symbols == null || js.isUndefined(symbols)) symbols
-            else
-              symbols
-                .asInstanceOf[js.Array[js.Dynamic]]
-                .filter((symbol: js.Dynamic) =>
-                  !symbol.selectDynamic("name").asInstanceOf[String].startsWith("_")
-                )
-          )
-          .asInstanceOf[
-            vscode.ProviderResult[
-              js.Array[vscode.DocumentSymbol | vscode.SymbolInformation]
-            ]
-          ]
-      })
-      .asInstanceOf[Middleware]
+    val middleware = lspMiddleware.mMiddleware()
 
     val clientOptions = LanguageClientOptions(
       documentSelector = js.Array(DocumentFilter("file", "plaintext")),
       outputChannel = outputChannel,
       traceOutputChannel = outputChannel,
-      middleware = symbolMiddleware
+      middleware = middleware
     )
     val client = new LanguageClient(
       "languageServerExample",

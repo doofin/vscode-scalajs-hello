@@ -11,7 +11,8 @@ import typings.node.{nodeColonfsMod, osMod, pathMod}
 import typings.vscode.mod as vscode
 import munit.FunSuite
 
-class LspMiddlewareIntegrationTest extends FunSuite {
+class LspMiddlewareInteTest extends FunSuite {
+  // this test ensures that the language-client middleware correctly filters out internal document symbols
   test("language-client middleware filters internal document symbols") {
     val extension =
       vscode.extensions.getExtension[js.Any]("test.vscode-scalajs-hello")
@@ -59,9 +60,7 @@ class LspMiddlewareIntegrationTest extends FunSuite {
       else {
         val delay = Promise[Unit]()
         setTimeout(50)(delay.success(()))
-        delay.future.flatMap(_ =>
-          eventually(read, isReady, description, attemptsRemaining - 1)
-        )
+        delay.future.flatMap(_ => eventually(read, isReady, description, attemptsRemaining - 1))
       }
     }
 }

@@ -3,6 +3,8 @@ package vscextension
 import scala.scalajs.js
 import scala.scalajs.js.annotation.JSExportTopLevel
 
+import typings.node.fsMod
+import typings.node.fsMod.PathLike
 import typings.vscode.mod as vscode
 
 import facade.vscodeUtils.*
@@ -34,14 +36,19 @@ object extensionMain {
     SyntaxHighlighting.register(context)
 
     // network requests
-    val url = "https://github.com/"
-    io.network.httpGet(url)
-    io.network.httpGetTyped(url)
+    // val url = "https://github.com/"
+    // io.network.httpGet(url)
+    // io.network.httpGetTyped(url)
 
     vscode.workspace.rootPath.foreach { projectRoot =>
       io.fileIO.createFile(projectRoot)
-      val cfg = io.config.loadConfig(projectRoot + "/.vscode/settings.json")
-      showMessageAndLog(s"config loaded: $cfg")
+      val settingsPath = projectRoot + "/.vscode/settings.json"
+      if (fsMod.existsSync(settingsPath.asInstanceOf[PathLike])) {
+        val cfg = io.config.loadConfig(settingsPath)
+        showMessageAndLog(s"config loaded: $cfg")
+      } else {
+        showMessageAndLog(s"workspace settings not found; skipping: $settingsPath")
+      }
     }
 
     // language server client sample

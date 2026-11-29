@@ -2,12 +2,10 @@ package vscextension
 
 import typings.vscode.mod as vscode
 import typings.vscodeLanguageclient.libCommonClientMod.Middleware
-import typings.vscodeLanguageclient.libCommonDocumentSymbolMod.DocumentSymbolMiddleware
+import typings.vscodeLanguageclient.libCommonDocumentSymbolMod.ProvideDocumentSymbolsSignature
 
 import scala.scalajs.js
 import scala.scalajs.js.Promise
-import typings.std.PromiseLike
-import scala.scalajs.js.UndefOr
 
 /** middleware is used to customize the output of the language client, able to filter and modify the
   * results of various LSP features.
@@ -16,34 +14,42 @@ import scala.scalajs.js.UndefOr
   */
 object lspMiddleware {
   def mMiddleware() = {
-    val middleware = Middleware()
-
-    middleware
-      .setProvideDocumentSymbols((thisArg: Unit, document, token, next) => {
-        val result = next(thisArg, document, token)
-        // val r: Promise[
-        //   scala.scalajs.js.Array[vscode.DocumentSymbol | vscode.SymbolInformation] |
-        //     PromiseLike[
-        //       UndefOr[scala.scalajs.js.Array[vscode.DocumentSymbol | vscode.SymbolInformation]]
-        //     ] | Unit
-        // ] = Promise.resolve(result)
-
-        js.Dynamic.global.Promise
-          .resolve(result)
-          .`then`((symbols: js.Any) =>
-            if (symbols == null || js.isUndefined(symbols)) symbols
-            else
+    // the typings converter is problematic(this should be vscode.TextDocument,not unit)
+    // so this is not working: Middleware().setProvideDocumentSymbols(provideDocumentSymbols)
+    val provideDocumentSymbols: js.Function3[
+      vscode.TextDocument,
+      vscode.CancellationToken,
+      ProvideDocumentSymbolsSignature,
+      vscode.ProviderResult[js.Array[vscode.DocumentSymbol]]
+    ] = (document, token, next) => {
+      val result = 
+        next((), document, token)
+      
+      Promise
+        .resolve(result)
+        .`then`(symbol1 =>
+          val symbols = symbol1.asInstanceOf[js.Array[vscode.DocumentSymbol]]
+          
+          Option(symbols) match
+            case Some(value) => 
               symbols
-                .asInstanceOf[js.Array[js.Dynamic]]
-                .filter((symbol: js.Dynamic) =>
-                  !symbol.selectDynamic("name").asInstanceOf[String].startsWith("_")
-                )
-          )
-          .asInstanceOf[
-            vscode.ProviderResult[
-              js.Array[vscode.DocumentSymbol | vscode.SymbolInformation]
-            ]
+              .filter(s=>
+                !s.name.startsWith("_")
+              )
+            case None =>
+              symbols
+          
+        )
+        .asInstanceOf[
+          vscode.ProviderResult[
+            js.Array[vscode.DocumentSymbol ]
           ]
-      })
+        ]
+    }
+
+    val middleware = Middleware().asInstanceOf[js.Dynamic]
+
+    middleware.updateDynamic("provideDocumentSymbols")(provideDocumentSymbols)
+    middleware.asInstanceOf[Middleware]
   }
 }

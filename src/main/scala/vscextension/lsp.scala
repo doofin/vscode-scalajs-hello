@@ -13,8 +13,6 @@ import facade.vsLanguageClient.{
   Trace,
   TransportKind
 }
-import typings.vscodeLanguageclient.libCommonDocumentSymbolMod.DocumentSymbolMiddleware
-import typings.vscodeLanguageclient.libCommonClientMod.Middleware
 import facade.vscodeUtils.*
 
 /** LSP client example: connects over IPC to provide Plain Text completions and uppercase-word

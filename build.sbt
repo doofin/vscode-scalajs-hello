@@ -10,6 +10,7 @@ lazy val prepareExtension = taskKey[Unit]("prepare extension output")
 addCommandAlias("compile", ";fastOptJS")
 addCommandAlias("dev", "~fastOptJS")
 addCommandAlias("fix", ";scalafixEnable;scalafixAll;")
+addCommandAlias("p", "publishLocal")
 
 lazy val root = project
   .in(file("."))

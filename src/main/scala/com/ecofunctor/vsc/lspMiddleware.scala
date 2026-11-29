@@ -13,8 +13,9 @@ import scala.scalajs.js.Promise
   * This providing custom document symbol handling
   */
 object lspMiddleware {
-  type symbolList = js.Array[vscode.DocumentSymbol]
-  // type symbolList = js.Array[vscode.DocumentSymbol | vscode.SymbolInformation]
+  type symbolList =
+    js.Array[vscode.DocumentSymbol] // simplified to only DocumentSymbol, no SymbolInformation
+
   type providerF = vscode.ProviderResult[symbolList]
 
   type documentSymbolProviderT = js.Function3[
@@ -24,39 +25,57 @@ object lspMiddleware {
     providerF
   ]
 
-  def mMiddleware(): Middleware = {
-    // the typings converter is problematic(this should be vscode.TextDocument,not unit)
-    // so this is not working: Middleware().setProvideDocumentSymbols(provideDocumentSymbols)
-    val provideDocumentSymbols: documentSymbolProviderT = (document, token, next) => {
-      val result = next((), document, token)
-
-      Promise
-        .resolve(result)
-        .`then` { symbols_ =>
-          val symbols = symbols_.asInstanceOf[js.Array[vscode.DocumentSymbol]]
-
-          if (symbols == null || js.isUndefined(symbols))
-            js.Array[js.Dynamic]()
-          else
-            symbols
-              .filter(s => !s.name.startsWith("_"))
-        }
-        .asInstanceOf[providerF]
-    }
+  def mMiddlewareDemo1(): Middleware = {
 
     val middleware = Middleware()
 
-    middleware.documentSymbolsSetup(provideDocumentSymbols)
+    middleware.documentSymbolsFilter(s => !s.name.startsWith("_"))
   }
 
+  // the typings converter is problematic(this should be vscode.TextDocument,not unit)
+  // so this is not working: Middleware().setProvideDocumentSymbols(provideDocumentSymbols)
+
+  /** provides helper functions to set up and filter document symbols in the middleware
+    */
   extension (middleware: Middleware) {
+
+    /** Sets up the provideDocumentSymbols middleware function
+      */
     def documentSymbolsSetup(
         provideDocumentSymbols: documentSymbolProviderT
     ): Middleware = {
+      middleware.provideDiagnostics
       middleware
         .asInstanceOf[js.Dynamic]
         .updateDynamic("provideDocumentSymbols")(provideDocumentSymbols)
       middleware
+    }
+
+    /** helper function to filter document symbols based on the provided filter function
+      *
+      * @param filter
+      * @return
+      *   the new middleware with the filter
+      */
+    def documentSymbolsFilter(
+        filter: vscode.DocumentSymbol => Boolean
+    ): Middleware = {
+      val filtered: documentSymbolProviderT = (document, token, next) => {
+        val result = next((), document, token)
+
+        Promise
+          .resolve(result)
+          .`then` { symbols_ =>
+            val symbols = symbols_.asInstanceOf[js.Array[vscode.DocumentSymbol]]
+
+            if (symbols == null || js.isUndefined(symbols))
+              js.Array[js.Dynamic]()
+            else
+              symbols.filter(filter)
+          }
+          .asInstanceOf[providerF]
+      }
+      documentSymbolsSetup(filtered)
     }
   }
 }

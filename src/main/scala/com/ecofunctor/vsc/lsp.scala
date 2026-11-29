@@ -35,7 +35,7 @@ object lsp {
       debug = NodeModule(serverModule, TransportKind.ipc)
     )
 
-    val middleware = lspMiddleware.mMiddleware()
+    val middleware = lspMiddleware.mMiddlewareDemo1()
 
     val clientOptions = LanguageClientOptions(
       documentSelector = js.Array(DocumentFilter("file", "plaintext")),

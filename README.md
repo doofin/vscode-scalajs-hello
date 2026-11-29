@@ -65,7 +65,7 @@ sbt publishLocal
 
 Then add
 ```scala
-"com.github" % "vscextension" % "0.1.0-SNAPSHOT"
+"com.doofin" % "vscextension" % "0.1.0-SNAPSHOT"
 ```
 
 

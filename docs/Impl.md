@@ -37,3 +37,5 @@ middleware: {
   },
 },
 ```
+
+- rename package from vscextension to com.ecofunctor.vsc

@@ -1,4 +1,5 @@
 package vscextension.facade
+
 import typings.vscode.mod as vscode
 import scala.scalajs.js
 import typings.vscode.anon.Dispose

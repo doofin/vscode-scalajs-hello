@@ -13,43 +13,50 @@ import scala.scalajs.js.Promise
   * This providing custom document symbol handling
   */
 object lspMiddleware {
-  def mMiddleware() = {
+  type symbolList = js.Array[vscode.DocumentSymbol]
+  // type symbolList = js.Array[vscode.DocumentSymbol | vscode.SymbolInformation]
+  type providerF = vscode.ProviderResult[symbolList]
+
+  type documentSymbolProviderT = js.Function3[
+    vscode.TextDocument,
+    vscode.CancellationToken,
+    ProvideDocumentSymbolsSignature,
+    providerF
+  ]
+
+  def mMiddleware(): Middleware = {
     // the typings converter is problematic(this should be vscode.TextDocument,not unit)
     // so this is not working: Middleware().setProvideDocumentSymbols(provideDocumentSymbols)
-    val provideDocumentSymbols: js.Function3[
-      vscode.TextDocument,
-      vscode.CancellationToken,
-      ProvideDocumentSymbolsSignature,
-      vscode.ProviderResult[js.Array[vscode.DocumentSymbol]]
-    ] = (document, token, next) => {
-      val result = 
-        next((), document, token)
-      
+    val provideDocumentSymbols: documentSymbolProviderT = (document, token, next) => {
+      val result = next((), document, token)
+
       Promise
         .resolve(result)
-        .`then`(symbol1 =>
-          val symbols = symbol1.asInstanceOf[js.Array[vscode.DocumentSymbol]]
-          
-          Option(symbols) match
-            case Some(value) => 
-              symbols
-              .filter(s=>
-                !s.name.startsWith("_")
-              )
-            case None =>
-              symbols
-          
-        )
-        .asInstanceOf[
-          vscode.ProviderResult[
-            js.Array[vscode.DocumentSymbol ]
-          ]
-        ]
+        .`then` { symbols_ =>
+          val symbols = symbols_.asInstanceOf[js.Array[vscode.DocumentSymbol]]
+
+          if (symbols == null || js.isUndefined(symbols))
+            js.Array[js.Dynamic]()
+          else
+            symbols
+              .filter(s => !s.name.startsWith("_"))
+        }
+        .asInstanceOf[providerF]
     }
 
-    val middleware = Middleware().asInstanceOf[js.Dynamic]
+    val middleware = Middleware()
 
-    middleware.updateDynamic("provideDocumentSymbols")(provideDocumentSymbols)
-    middleware.asInstanceOf[Middleware]
+    middleware.documentSymbolsSetup(provideDocumentSymbols)
+  }
+
+  extension (middleware: Middleware) {
+    def documentSymbolsSetup(
+        provideDocumentSymbols: documentSymbolProviderT
+    ): Middleware = {
+      middleware
+        .asInstanceOf[js.Dynamic]
+        .updateDynamic("provideDocumentSymbols")(provideDocumentSymbols)
+      middleware
+    }
   }
 }

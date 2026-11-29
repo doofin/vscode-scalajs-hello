@@ -58,7 +58,7 @@ The desktop runner requires both `@vscode/test-cli` and
 
 ## Test source and runner
 
-- [`IntegrationTestMain.scala`](../src/inteTest/scala/vscextension/IntegrationTestMain.scala)
+- [`IntegrationTestMain.scala`](../src/inteTest/scala/com/ecofunctor/vsc/IntegrationTestMain.scala)
   registers a Mocha TDD suite and checks that the extension activates and
   registers `extension.helloWorld`.
 - The `IntegrationTest` configuration compiles the Scala.js test with a main

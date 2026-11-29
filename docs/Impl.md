@@ -38,4 +38,4 @@ middleware: {
 },
 ```
 
-- rename package from vscextension to com.ecofunctor.vsc
+- rename package name from vscextension to com.ecofunctor.vsc for this scala project

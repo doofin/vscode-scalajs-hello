@@ -65,7 +65,7 @@ sbt publishLocal
 
 Then add
 ```scala
-"com.doofin" % "vscextension" % "0.1.0-SNAPSHOT"
+"com.ecofunctor" %%% "vsc" % "0.1.0-SNAPSHOT"
 ```
 
 

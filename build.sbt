@@ -19,8 +19,8 @@ lazy val root = project
     ScalablyTypedConverterPlugin
   )
   .settings(
-    moduleName := "vscextension",
-    organization := "com.doofin",
+    moduleName := "vsc",
+    organization := "com.ecofunctor",
     scalaVersion := mScalaVersion,
     // warn unused imports and vars
     scalacOptions ++= Seq(
@@ -59,7 +59,7 @@ lazy val integrationTest = project
     moduleName := "vscextension-test",
     scalaVersion := mScalaVersion,
     Compile / sourceDirectory := baseDirectory.value.getParentFile / "src" / "inteTest",
-    Compile / mainClass := Some("vscextension.IntegrationTestMain"),
+    Compile / mainClass := Some("com.ecofunctor.vsc.IntegrationTestMain"),
     scalaJSUseMainModuleInitializer := true,
     scalaJSLinkerConfig ~= (_.withModuleKind(ModuleKind.CommonJSModule)),
     Compile / fastOptJS / artifactPath :=

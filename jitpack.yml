@@ -1,4 +1,10 @@
+jdk:
+   - openjdk25
+
 before_install:
-   - sdk install npm
+   # Install Node.js using SDKMAN (which JitPack pre-installs)
+   - sdk install node 20.11.0
+   - sdk use node 20.11.0
+
 install:
    - sbt +publishM2

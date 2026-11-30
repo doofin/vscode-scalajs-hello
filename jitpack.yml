@@ -2,9 +2,12 @@ jdk:
    - openjdk25
 
 before_install:
-   # Install Node.js using SDKMAN (which JitPack pre-installs)
-   - sdk install node 20.11.0
-   - sdk use node 20.11.0
+   # Fix git repository ownership warning
+   - git config --global --add safe.directory /build
+
+   # Install Node.js 20 and npm via NodeSource
+   - curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+   - sudo apt-get install -y nodejs
 
 install:
    - sbt +publishM2

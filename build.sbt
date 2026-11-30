@@ -20,6 +20,7 @@ addCommandAlias("fix", ";scalafixEnable;scalafixAll;")
 addCommandAlias("p", "publishLocal")
 addCommandAlias("open", ";vscodeExtension/fastOptJS;prepareExtension;launchVSCode")
 
+// the library project
 lazy val root: Project = project
   .in(file("."))
   .enablePlugins(
@@ -51,12 +52,13 @@ lazy val root: Project = project
     launchVSCode := openVSCodeTask().value
   )
 
+// the demo extension project, so main entry doesn't clash when use it as a library
 lazy val vscodeExtension = project
   .in(file("vscodeExtension"))
   .enablePlugins(ScalaJSPlugin, ScalaJSBundlerPlugin)
   .dependsOn(root)
   .settings(
-    moduleName := "vsc-extension",
+    moduleName := "vsc-demo",
     organization := "com.ecofunctor",
     scalaVersion := mScalaVersion,
     // Compile / npmDependencies ++= vscNpmDependencies,
@@ -71,7 +73,7 @@ lazy val integrationTest = project
   .enablePlugins(ScalaJSPlugin)
   .dependsOn(root)
   .settings(
-    moduleName := "vscextension-test",
+    moduleName := "vsc-integration-test",
     scalaVersion := mScalaVersion,
     Compile / sourceDirectory := baseDirectory.value.getParentFile / "src" / "inteTest",
     Compile / mainClass := Some("com.ecofunctor.vsc.IntegrationTestMain"),

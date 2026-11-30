@@ -39,3 +39,18 @@ middleware: {
 ```
 
 - rename package name from vscextension to com.ecofunctor.vsc for this scala project
+
+3rd round instructions:
+- i'd like to use it as a lib(com.ecofunctor.vsc), but there are conflicting top-level exports. give different options to resolve this. don't actually implement it yet.probably we can exclude the top-level exports from the lib or rename our own top-level main when doing publishLocal.
+`
+[error] Conflicting top level exports for module ModuleID(main), name activate involving com.ecofunctor.vsc.extensionMain$, vscextension.vsc.extensionMain$
+[error]   exported to JavaScript with @JSExport
+[error] There were linking errors
+`
+
+Resolution:
+- **Separate library and extension projects (recommended):** put reusable VS Code helpers in a library project, and keep the `activate` export in the extension project, which depends on the library. Consumers depend only on the library, so its linker input has no competing extension entry point. This keeps the extension's VS Code `activate` export unchanged.
+The library remains the root project. `extensionMain.scala` is moved into `vscodeExtension`, which depends on the root library. The linker conflict is avoided because consumers of the library do not include the extension project's `activate` export.
+
+
+do 1, just split the extensionMain into a separate project, so changes are small.

@@ -3,16 +3,24 @@ import org.scalajs.linker.interface.{ModuleKind, ModuleInitializer, ModuleSplitS
 
 val mScalaVersion = "3.3.9"
 val extOutdir = "out" // output directory for the extension
+val vscNpmDependencies = Seq(
+  "@types/vscode" -> "1.96.0",
+  "@types/node" -> "16.11.7",
+  "@types/node-fetch" -> "2.5.12",
+  "@vscode/prompt-tsx" -> "0.3.0-alpha.18",
+  "vscode-languageclient" -> "9.0.1"
+)
 // open command in sbt
-lazy val open = taskKey[Unit]("open vscode")
+lazy val launchVSCode = taskKey[Unit]("launch VS Code")
 lazy val prepareExtension = taskKey[Unit]("prepare extension output")
 
-addCommandAlias("compile", ";fastOptJS")
-addCommandAlias("dev", "~fastOptJS")
+addCommandAlias("compile", ";vscodeExtension/fastOptJS")
+addCommandAlias("dev", "~vscodeExtension/fastOptJS")
 addCommandAlias("fix", ";scalafixEnable;scalafixAll;")
 addCommandAlias("p", "publishLocal")
+addCommandAlias("open", ";vscodeExtension/fastOptJS;prepareExtension;launchVSCode")
 
-lazy val root = project
+lazy val root: Project = project
   .in(file("."))
   .enablePlugins(
     ScalaJSPlugin,
@@ -29,17 +37,8 @@ lazy val root = project
     ),
     // check if it is running in test
     // testOptions += Tests.Setup(_ => sys.props("testing") = "true"),
-    Compile / fastOptJS / artifactPath := baseDirectory.value / "out" / "extension.js",
-    Compile / fullOptJS / artifactPath := baseDirectory.value / "out" / "extension.js",
     libraryDependencies += "org.scalameta" %%% "munit" % "1.0.4" % Test,
-    Compile / npmDependencies ++=
-      Seq(
-        "@types/vscode" -> "1.96.0", //
-        "@types/node" -> "16.11.7", // ts 3.7
-        "@types/node-fetch" -> "2.5.12", // ts 3.7,compile error for scalablytyped
-        "@vscode/prompt-tsx" -> "0.3.0-alpha.18",
-        "vscode-languageclient" -> "9.0.1" // working with manuallly created facade
-      ),
+    Compile / npmDependencies ++= vscNpmDependencies,
     /* ++ // check if it is running in test
         (if (sys.props.get("testing") != Some("true"))
            Seq(
@@ -49,7 +48,22 @@ lazy val root = project
     // don't generate types with scalablytyped
     stIgnore ++= List(),
     prepareExtension := prepareExtensionTask().value,
-    open := openVSCodeTask().dependsOn(Compile / fastOptJS, prepareExtension).value
+    launchVSCode := openVSCodeTask().value
+  )
+
+lazy val vscodeExtension = project
+  .in(file("vscodeExtension"))
+  .enablePlugins(ScalaJSPlugin, ScalaJSBundlerPlugin)
+  .dependsOn(root)
+  .settings(
+    moduleName := "vsc-extension",
+    organization := "com.ecofunctor",
+    scalaVersion := mScalaVersion,
+    // Compile / npmDependencies ++= vscNpmDependencies,
+    Compile / fastOptJS / artifactPath :=
+      baseDirectory.value.getParentFile / extOutdir / "extension.js",
+    Compile / fullOptJS / artifactPath :=
+      baseDirectory.value.getParentFile / extOutdir / "extension.js"
   )
 
 lazy val integrationTest = project

@@ -19,7 +19,7 @@ WIP:
 Requirements: [Node.js/npm](https://nodejs.org/) and [sbt](https://www.scala-sbt.org/).
 
 1. Clone the repository and open it in VS Code. Let Metals import the sbt build.
-2. Run `sbt open` in the project root. This compiles the extension and opens a VS Code Extension Development Host. The first run may take a while.
+2. Run `sbt open` in the project root. This compiles the extension project and opens a VS Code Extension Development Host. The first run may take a while.
 3. In the new window, open the Command Palette, run **Hello World**, and
    confirm the notification appears.
 4. To try the language server, open a Plain Text document, type `AAA`, and
@@ -28,9 +28,9 @@ Requirements: [Node.js/npm](https://nodejs.org/) and [sbt](https://www.scala-sbt
 
 ## Build and package
 
-Compile the extension and prepare its language server:
+Compile the extension project and prepare its language server:
 ```bash
-sbt fastOptJS prepareExtension
+sbt "vscodeExtension / fastOptJS" prepareExtension
 ```
 
 To create a `.vsix` package:
@@ -89,10 +89,10 @@ Note:
 The project file structure in src/main/scala is as follows:
 ```bash
 src/main/scala
-├── extensionMain.scala // main entry point for the extension
 ├── commands.scala, codeActions.scala,etc // files for different extension features
 │   ├── facade // facade for extra vscode api
 │   ├── io // file and network io functions
+vscodeExtension/src/main/scala // VS Code extension entry point; depends on the library project
 src/test/scala // unit tests with MUnit
 src/inteTest/scala // integration tests with VS Code api
 ```

@@ -24,15 +24,15 @@ object lsp {
       if (context.extensionMode == vscode.ExtensionMode.Development)
         "out/server/server.js"
       else "src/res/server.js"
-    val serverModule = context.asAbsolutePath(serverPath)
-    consoleLog(s"Server file: $serverModule")
+    val serverJs = context.asAbsolutePath(serverPath)
+    consoleLog(s"Server file: $serverJs")
     val outputChannel = vscode.window.createOutputChannel("Scala.js LSP")
     outputChannel.appendLine(
-      s"Starting LSP client; server module: $serverModule; IPC transport: ${TransportKind.ipc}"
+      s"Starting LSP client; server module: $serverJs; IPC transport: ${TransportKind.ipc}"
     )
     val serverOptions = ServerOptions(
-      run = NodeModule(serverModule, TransportKind.ipc),
-      debug = NodeModule(serverModule, TransportKind.ipc)
+      run = NodeModule(serverJs, TransportKind.ipc),
+      debug = NodeModule(serverJs, TransportKind.ipc)
     )
 
     val middleware = lspMiddleware.mMiddlewareDemo1()

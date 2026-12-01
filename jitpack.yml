@@ -2,12 +2,13 @@ jdk:
    - openjdk25
 
 before_install:
-   # Fix git repository ownership warning
-   - git config --global --add safe.directory /build
-
-   # Install Node.js 20 and npm via NodeSource
-   - curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
-   - sudo apt-get install -y nodejs
+   - curl -o- https://githubusercontent.com | bash
+   - export NVM_DIR="$HOME/.nvm"
+   - '[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"'
+   - nvm install --lts
+   - nvm use --lts
+   - npm install
 
 install:
+   - export PATH=$PWD/node-v20.11.0-linux-x64/bin:$PATH
    - sbt +publishM2

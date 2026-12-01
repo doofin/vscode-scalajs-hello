@@ -92,7 +92,7 @@ src/main/scala
 ├── commands.scala, codeActions.scala,etc // files for different extension features
 │   ├── facade // facade for extra vscode api
 │   ├── io // file and network io functions
-vscodeExtension/src/main/scala // VS Code extension entry point; depends on the library project
+src/extension // VS Code extension entry point; compiled by the vscodeExtension project
 src/test/scala // unit tests with MUnit
 src/inteTest/scala // integration tests with VS Code api
 ```

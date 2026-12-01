@@ -50,7 +50,7 @@ middleware: {
 
 Resolution:
 - **Separate library and extension projects (recommended):** put reusable VS Code helpers in a library project, and keep the `activate` export in the extension project, which depends on the library. Consumers depend only on the library, so its linker input has no competing extension entry point. This keeps the extension's VS Code `activate` export unchanged.
-The library remains the root project. `extensionMain.scala` is moved into `vscodeExtension`, which depends on the root library. The linker conflict is avoided because consumers of the library do not include the extension project's `activate` export.
+The library remains the root project. `extensionMain.scala` lives in `src/extension` and is compiled by `vscodeExtension`, which depends on the root library. The linker conflict is avoided because consumers of the library do not include the extension project's `activate` export.
 
 
 do 1, just split the extensionMain into a separate project, so changes are small.

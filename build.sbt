@@ -61,6 +61,7 @@ lazy val vscodeExtension = project
     moduleName := "vsc-demo",
     organization := "com.ecofunctor",
     scalaVersion := mScalaVersion,
+    Compile / scalaSource := baseDirectory.value.getParentFile / "src" / "extension",
     // Compile / npmDependencies ++= vscNpmDependencies,
     Compile / fastOptJS / artifactPath :=
       baseDirectory.value.getParentFile / extOutdir / "extension.js",

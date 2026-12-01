@@ -26,6 +26,9 @@ object extensionMain {
     // register inline completions like github copilot
     inlineCompletions.registerInlineCompletions()
 
+    // completion item provider examples
+    completionItemProvider.register(context)
+
     // quick pick palette, like command palette
     // quickPick.showQuickPick()
 

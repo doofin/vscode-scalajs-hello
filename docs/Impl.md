@@ -54,3 +54,6 @@ The library remains the root project. `extensionMain.scala` lives in `src/extens
 
 
 do 1, just split the extensionMain into a separate project, so changes are small.
+
+
+- [x] Implement and explain the Completion Item Provider demo; keep its integration test in a dedicated file.

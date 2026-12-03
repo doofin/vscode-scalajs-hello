@@ -1,22 +1,16 @@
 package com.ecofunctor.vsc
 
-import scala.language.implicitConversions
-
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 import scala.concurrent.Promise
+import scala.language.implicitConversions
 import scala.scalajs.js
-
-import scala.scalajs.js.Thenable
-import scala.scalajs.js.JSConverters.*
-import scala.scalajs.js.Thenable.Implicits.*
 import scala.scalajs.js.timers.setTimeout
 
-import typings.node.childProcessMod.spawnSync
 import typings.node.nodeColonfsMod
-import typings.vscode.mod as vscode
 import typings.std.PromiseLike
 import typings.std.PromiseLike.PromiseLikeOps
+import typings.vscode.mod as vscode
 
 object inteTestUtils {
   import implicitConv.*
@@ -51,12 +45,29 @@ object inteTestUtils {
     }
   }
 
+  /** Retrieves the code actions available at the specified position in the given document.
+    * @return
+    */
   def codeActionsAt(
       document: vscode.TextDocument,
       position: vscode.Position
   ): Future[Vector[vscode.CodeAction]] =
     vscExecResult[js.Array[vscode.CodeAction]](
       "vscode.executeCodeActionProvider",
+      document.uri,
+      new vscode.Range(position, position)
+    ).map(_.toVector)
+
+  /** Retrieves the code lenses available at the specified position in the given document.
+    *
+    * @return
+    */
+  def codeLense(
+      document: vscode.TextDocument,
+      position: vscode.Position
+  ): Future[Vector[vscode.CodeLens]] =
+    vscExecResult[js.Array[vscode.CodeLens]](
+      "vscode.executeCodeLensProvider",
       document.uri,
       new vscode.Range(position, position)
     ).map(_.toVector)

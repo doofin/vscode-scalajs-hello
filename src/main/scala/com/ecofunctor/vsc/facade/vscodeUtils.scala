@@ -9,6 +9,11 @@ object vscodeUtils {
     def pushDisposable(disposable: vscode.Disposable): Unit = {
       context.subscriptions.push(disposable.asInstanceOf[Dispose])
     }
+
+    def pushDisposables(disposables: vscode.Disposable*): Unit = {
+      disposables.foreach(pushDisposable)
+    }
+
   }
 
   def showMessage(message: String): Unit = {

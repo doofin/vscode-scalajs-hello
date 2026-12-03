@@ -75,7 +75,7 @@ or use jitpack to include it as a dependency.
 You can use this project as a library in your project by adding the following to your `build.sbt`:
 ```scala
 resolvers += Resolver.bintrayRepo("jitpack", "https://jitpack.io")
-libraryDependencies += "com.github" % "vscode-scalajs-hello" % "master-SNAPSHOT" // might be wrong
+libraryDependencies += "com.github" % "vscode-scalajs-hello" % "-SNAPSHOT" 
 ```
 
 You can find the latest version on

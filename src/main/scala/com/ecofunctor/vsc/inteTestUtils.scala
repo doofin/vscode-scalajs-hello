@@ -6,15 +6,17 @@ import scala.concurrent.Promise
 import scala.language.implicitConversions
 import scala.scalajs.js
 import scala.scalajs.js.timers.setTimeout
+import scala.scalajs.js
+import scala.scalajs.js.Thenable
 
 import typings.node.nodeColonfsMod
 import typings.std.PromiseLike
 import typings.std.PromiseLike.PromiseLikeOps
 import typings.vscode.mod as vscode
 
+/** contains utility functions for integration tests with VS Code and Scala.js */
 object inteTestUtils {
   import implicitConv.*
-
   object implicitConv {
     implicit def promiseLikeToFuture[A](p: PromiseLike[A]): Future[A] =
       p.toFuture
@@ -113,9 +115,40 @@ object inteTestUtils {
       }
     }
 
-  // def suite(name: String)(body: () => Unit): Unit =
-  //   js.Dynamic.global.suite(name, body)
+  /** Provides Scala.js bindings for Mocha test framework using js.Dynamic.
+    *
+    * This allows defining test suites and tests without requiring @js.native and @JSGlobal
+    * annotations, and it's more idiomatic for Scala with curried functions.
+    */
+  object MochaTest {
 
-  // def test(name: String)(body: () => Thenable[Unit]): Unit =
-  //   js.Dynamic.global.test(name, body)
+    /** Defines a test suite with the given name and body.
+      *
+      * @param name
+      * @param body
+      */
+    def suite(name: String)(body: () => Unit): Unit =
+      js.Dynamic.global.suite(name, body)
+
+    /** run a single test. should be used within a suite.
+      *
+      * @param name
+      * @param body
+      */
+    def test(name: String)(body: () => Thenable[Unit]): Unit =
+      js.Dynamic.global.test(name, body)
+
+    /** simplified version of test that runs synchronously within a suite.
+      *
+      * @param name
+      * @param body
+      */
+    def testSync(name: String)(body: () => Unit): Unit = {
+      test(name)(() => {
+        body()
+        js.Promise.resolve(())
+      })
+    }
+  }
+
 }

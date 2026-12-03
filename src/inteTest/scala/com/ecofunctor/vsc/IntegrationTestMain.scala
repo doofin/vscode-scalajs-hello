@@ -6,18 +6,18 @@ import scala.concurrent.ExecutionContext.Implicits.global
 import scala.scalajs.js
 import scala.scalajs.js.JSConverters.*
 
-import Mocha.*
+import inteTestUtils.MochaTest.*
 
 /** The main entry for integration test, via Mocha framework. Munit tests are also supported but
   * require additional setup
   */
 object IntegrationTestMain {
   def main(args: Array[String]): Unit = {
-    mochaTest1.test1()
+    commandTest1.test1()
 
     // integration tests for Munit. put your Munit test suites here
     val munitSuites =
-      Seq(new munitTest1, new LspIntegrationTest, new LspMiddlewareInteTest)
+      Seq(new munitTest1, new lspTest, new lspMiddlewareTest)
     munitSuites.foreach(execMunitTests)
   }
 

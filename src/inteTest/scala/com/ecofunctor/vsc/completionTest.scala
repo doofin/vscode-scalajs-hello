@@ -12,16 +12,26 @@ import typings.node.{nodeColonfsMod, osMod, pathMod}
 import typings.vscode.mod as vscode
 import munit.FunSuite
 
-class LspIntegrationTest extends FunSuite {
-  test("language server provides completions and uppercase diagnostics") {
+class completionTest extends FunSuite {
+  test("completion item providers offer plaintext examples and console members") {
     val extension =
       vscode.extensions.getExtension[js.Any]("test.vscode-scalajs-hello")
     assert(extension.isDefined, "Scala.js extension was not found")
 
     val tempFile =
-      pathMod.join(osMod.tmpdir(), s"scalajs-lsp-${js.Date.now().toLong}.txt")
-    nodeColonfsMod.writeFileSync(tempFile, "HELLO")
+      pathMod.join(osMod.tmpdir(), s"scalajs-completion-${js.Date.now().toLong}.txt")
+    nodeColonfsMod.writeFileSync(tempFile, "console.")
     val uri = vscode.Uri.file(tempFile)
+    val expectedLabels =
+      Set(
+        "Hello from Scala.js",
+        "Greeting snippet",
+        "console",
+        "new",
+        "log",
+        "warn",
+        "error"
+      )
 
     extension.get
       .activate()
@@ -29,32 +39,26 @@ class LspIntegrationTest extends FunSuite {
       .flatMap(_ => vscode.workspace.openTextDocument(uri).toFuture)
       .flatMap { _ =>
         eventually(
-          completionLabels(uri),
-          labels => labels.contains("TypeScript") && labels.contains("JavaScript"),
-          "language server completion items"
+          completionLabels(uri, new vscode.Position(0, 8), "."),
+          expectedLabels.subsetOf,
+          "plaintext completion items"
         )
       }
-      .flatMap { _ =>
-        eventually(
-          Future.successful(
-            vscode.languages.getDiagnostics(uri).iterator.map(_.message).toSet
-          ),
-          messages => messages.contains("HELLO is all uppercase."),
-          "uppercase-word diagnostic"
-        )
-      }
-      .map { messages =>
-        assert(messages.contains("HELLO is all uppercase."))
-      }
+      .map(labels => assert(expectedLabels.subsetOf(labels)))
       .andThen { case _ => nodeColonfsMod.unlinkSync(tempFile) }
   }
 
-  private def completionLabels(uri: vscode.Uri): Future[Set[String]] =
+  private def completionLabels(
+      uri: vscode.Uri,
+      position: vscode.Position,
+      triggerCharacter: String
+  ): Future[Set[String]] =
     vscode.commands
       .executeCommand[js.Dynamic](
         "vscode.executeCompletionItemProvider",
         uri,
-        new vscode.Position(0, 0)
+        position,
+        triggerCharacter
       )
       .toFuture
       .map { result =>
@@ -78,9 +82,7 @@ class LspIntegrationTest extends FunSuite {
       else {
         val delay = Promise[Unit]()
         setTimeout(50)(delay.success(()))
-        delay.future.flatMap(_ =>
-          eventually(read, isReady, description, attemptsRemaining - 1)
-        )
+        delay.future.flatMap(_ => eventually(read, isReady, description, attemptsRemaining - 1))
       }
     }
 }

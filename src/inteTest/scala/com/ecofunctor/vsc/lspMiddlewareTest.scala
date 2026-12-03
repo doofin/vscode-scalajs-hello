@@ -11,7 +11,7 @@ import typings.node.{nodeColonfsMod, osMod, pathMod}
 import typings.vscode.mod as vscode
 import munit.FunSuite
 
-class LspMiddlewareInteTest extends FunSuite {
+class lspMiddlewareTest extends FunSuite {
   // this test ensures that the language-client middleware correctly filters out internal document symbols
   test("language-client middleware filters internal document symbols") {
     val extension =

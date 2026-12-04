@@ -44,7 +44,6 @@ object lspMiddleware {
     def documentSymbolsSetup(
         provideDocumentSymbols: documentSymbolProviderT
     ): Middleware = {
-      middleware.provideDiagnostics
       middleware
         .asInstanceOf[js.Dynamic]
         .updateDynamic("provideDocumentSymbols")(provideDocumentSymbols)
@@ -61,10 +60,15 @@ object lspMiddleware {
         filter: vscode.DocumentSymbol => Boolean
     ): Middleware = {
       val filtered: documentSymbolProviderT = (document, token, next) => {
-        val result = next((), document, token)
+        // must be cast to js function. typings for next is wrong previously
+        val nextF =
+          next.asInstanceOf[
+            js.Function2[vscode.TextDocument, vscode.CancellationToken, providerF]
+          ]
+        val result = nextF(document, token)
 
         Promise
-          .resolve(result)
+          .resolve(result.asInstanceOf[js.Array[vscode.DocumentSymbol]])
           .`then` { symbols_ =>
             val symbols = symbols_.asInstanceOf[js.Array[vscode.DocumentSymbol]]
 

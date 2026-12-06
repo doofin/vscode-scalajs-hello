@@ -33,7 +33,7 @@ object extensionMain {
     // quickPick.showQuickPick()
 
     // code actions like quick fixes
-    CodeActions.registerCodeActions(context)
+    CodeActions.addCodeActionsDemo(context)
 
     // semantic syntax highlighting for TODO markers in Scala files
     SyntaxHighlighting.register(context)

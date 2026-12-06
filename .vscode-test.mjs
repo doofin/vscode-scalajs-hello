@@ -7,7 +7,8 @@ export default defineConfig({
   launchArgs: [
     '--disable-telemetry',
     '--disable-gpu',
-    '--disable-extensions' // Disables other installed extensions that trigger background telemetry/auth checks
+    '--disable-extensions', // Disables other installed extensions that trigger background telemetry/auth checks
+    '--hidden-window' // Keeps the test instance hidden or minimized off-screen
   ],
   mocha: {
     timeout: 60000

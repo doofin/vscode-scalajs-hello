@@ -12,12 +12,22 @@ import facade.vscodeUtils.*
   */
 object CodeActions {
 
-  def registerCodeActions(context: vscode.ExtensionContext) = {
+  abstract class vscCodeActionProvider extends js.Object {
+    def provideCodeActions(
+        document: vscode.TextDocument,
+        range: vscode.Selection,
+        context: vscode.CodeActionContext,
+        token: vscode.CancellationToken
+    ): js.Array[vscode.CodeAction]
+    def castJs: vscode.CodeActionProvider[vscode.CodeAction] =
+      this.asInstanceOf[vscode.CodeActionProvider[vscode.CodeAction]]
+  }
+  def addCodeActionsDemo(context: vscode.ExtensionContext) = {
 
     // https://scalablytyped.org/docs/encoding#jsnative
     // we need to manually create the js object and cast it
     val mActionProvider =
-      new js.Object {
+      new vscCodeActionProvider {
         def provideCodeActions(
             document: vscode.TextDocument,
             range: vscode.Selection,
@@ -40,7 +50,7 @@ object CodeActions {
           codeAction
         } */
         }
-      }.asInstanceOf[vscode.CodeActionProvider[vscode.CodeAction]]
+      }.castJs
 
     val registration: vscode.Disposable = vscode.languages.registerCodeActionsProvider(
       selector = "*",
@@ -56,7 +66,11 @@ object CodeActions {
     showMessageAndLog("registered code actions")
   }
 
-  def createCodeAction(document: vscode.TextDocument, range: vscode.Selection, context: vscode.CodeActionContext) = {
+  def createCodeAction(
+      document: vscode.TextDocument,
+      range: vscode.Selection,
+      context: vscode.CodeActionContext
+  ) = {
 
     // create quick fix action item
     val codeActionFix1 =

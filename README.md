@@ -15,6 +15,10 @@ WIP:
 - language configuration(Comment toggling,Brackets definition,etc)
 
 ## Get started
+This is better used as a library. refer to the [vsc demo](https://github.com/doofin/vsc-scalajs-template) to see an example of how to use it.
+
+
+However, this library can also be run as a standalone VS Code extension for testing and development purposes.
 
 Requirements: [Node.js/npm](https://nodejs.org/) and [sbt](https://www.scala-sbt.org/).
 

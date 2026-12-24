@@ -53,7 +53,10 @@ Resolution:
 The library remains the root project. `extensionMain.scala` lives in `src/extension` and is compiled by `vscodeExtension`, which depends on the root library. The linker conflict is avoided because consumers of the library do not include the extension project's `activate` export.
 
 
+
 do 1, just split the extensionMain into a separate project, so changes are small.
 
 
 - [x] Implement and explain the Completion Item Provider demo; keep its integration test in a dedicated file.
+
+4th round instructions:
